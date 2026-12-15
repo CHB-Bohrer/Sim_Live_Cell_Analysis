@@ -17,6 +17,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from simlive.io.atomic import atomic_write_text
 from simlive.io.runs import DATA_ROOT, REPO_ROOT, load_config
 
 
@@ -56,8 +57,7 @@ def main():
               "avg_minutes_per_sim": avg / 60 if avg else None, "pid": os.getpid(),
               "eta_hours": (max(left, 0) + (1 if current is not None else 0)) * avg / 3600 if avg else None,
               "started": t_start, "updated": time.time(), **extra}
-        tmp = lib / "status.json.tmp"
-        tmp.write_text(json.dumps(st)); os.replace(tmp, lib / "status.json")
+        atomic_write_text(lib / "status.json", json.dumps(st), strict=False)   # retries while Dropbox locks it
 
     say(f"library '{a.library}': {n_before} done, {len(todo)} to run")
     status("running")

@@ -2,6 +2,16 @@
 
 Working notes moved verbatim from `CLAUDE.md` on 2026-11-27 (section order kept). Add new dated sections at the top; delete statements that are no longer true.
 
+## 2026-12-15: plain-polymer library resumed after a Dropbox lock crash
+- The `polymer` library (`library_polymer.yaml`, seeds 1000-1099) ran from 2026-11-29; seeds 1000-1016 finished, then on
+  2026-11-30 Dropbox locked `progress.json` / `status.json` during `os.replace` (WinError 5) and seeds 1017-1018 failed.
+- Fix: `simlive.io.atomic.atomic_write_text` retries on PermissionError with exponential backoff (about 15 s total), and
+  for these informational files skips the update instead of raising (`strict=False`). Used by
+  `polymer3d._write_progress` and `run_chromatin_library.status`.
+- Relaunched 2026-12-15 with `scripts\run.cmd python scripts\run_chromatin_library.py --config configs\chromatin\library_polymer.yaml --library polymer --n 100`
+  (detached; stdout/stderr appended to `$SIMLIVE_DATA\logs\library_polymer.{out,err}.log`); it resumed at seed 1017
+  (83 left, about 35 min each, so about 48 h).
+
 ## Chromatin library (stage 1; decisions agreed with the user 2026-10-05)
 - Chromatin is simulated SEPARATELY from the microscopy pipeline as a library of saved polymer simulations
   (polychrom/OpenMM on the GPU, Mirny-lab style). Stage 1 of a movie assigns one saved simulation to each cell

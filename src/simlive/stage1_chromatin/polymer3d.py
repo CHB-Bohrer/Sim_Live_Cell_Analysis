@@ -81,10 +81,11 @@ class LEFBondUpdater:
 
 
 def _write_progress(out: Path, **kw) -> None:
-    """Atomically write progress.json (read live by the dashboard's Library monitor)."""
-    tmp = out / "progress.json.tmp"
-    tmp.write_text(json.dumps({**kw, "updated": time.time()}))
-    os.replace(tmp, out / "progress.json")
+    """Atomically write progress.json (read live by the dashboard's Library monitor).
+
+    Retries while Dropbox locks the file; if it stays locked, skip this update rather than kill the simulation."""
+    from simlive.io.atomic import atomic_write_text
+    atomic_write_text(out / "progress.json", json.dumps({**kw, "updated": time.time()}), strict=False)
 
 
 def run_chromatin_simulation(cfg: dict, out_dir: str | Path, seed: int, progress=print) -> dict:
