@@ -2,6 +2,19 @@
 
 Working notes moved verbatim from `CLAUDE.md` on 2026-11-27 (section order kept). Add new dated sections at the top; delete statements that are no longer true.
 
+## Paths centralized in local_paths.yaml (2026-12-18; before the owner's Dropbox reorganization)
+- Every location outside the repo is a key in `local_paths.yaml` (gitignored), read only by `tools/paths.py` (stdlib, no PyYAML, so the
+  tutorial venvs can use it). `simlive.io.runs.DATA_ROOT` was split: `DATA_DIR` (chromatin/), `RESULTS_DIR` (runs/, sweeps/, mcmc_check/,
+  probe_sweeps/, logs/), `DOCUMENTS_DIR` (tutorial/). `scripts\run.cmd` no longer guesses SIMLIVE_DATA; `scripts\tutorial\update.cmd` gets
+  the screenshot venv from `tutorial_venv`. Check: `scripts\run.cmd python tools\paths.py --check` (exit 1 if a required folder is missing).
+- Target layout (`local_paths.example.yaml`): `Dropbox\Projects\Sim_Live_Cell_Analysis\{data,results_raw,documents}`; lab notebook
+  `Dropbox\1 OSU Lab\Lab_Notebook\projects\live-cell-analysis`. Today data/results/documents all point at the old `simulation_data`.
+- Gotcha: `SIMLIVE_DATA` is set as a Windows USER environment variable (to the old simulation_data). It overrides the yaml, so after the
+  move remove it or point it at the new folder, or everything still looks in the old place.
+- The old search order below (simulation_data next to the repo, the Dropbox path, ~/SimLiveData) is gone from the code.
+- Local backup `C:\Users\cbohr\SimLiveData_backup_2026-12-15` (10,782 files, 39.6 GB, taken at 63/100 polymer sims): every file is also in
+  Dropbox simulation_data with the same size, except 4 progress/log files that are newer in Dropbox; Dropbox has both 100-sim libraries.
+
 ## Repo moved OUT of Dropbox (2026-11-27; user: "move only this code folder out of Dropbox to C:\Users\cbohr\Projects\Sim_Live_Cell_Analysis ... simulation_data stays in Dropbox")
 - The git repo is now `C:\Users\cbohr\Projects\Sim_Live_Cell_Analysis` (why: Dropbox syncing `.git` can corrupt it; GitHub is the backup).
   Made with `Dropbox\project-kit\move_repo_out_of_dropbox.py` (`--check` first; it clones from GitHub, so everything must be pushed),

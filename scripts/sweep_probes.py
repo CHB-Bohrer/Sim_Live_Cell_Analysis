@@ -15,7 +15,7 @@ from pathlib import Path
 
 import yaml
 
-from simlive.io.runs import DATA_ROOT, REPO_ROOT
+from simlive.io.runs import RESULTS_DIR, REPO_ROOT
 from simlive.stage1_chromatin import probes as P
 
 
@@ -43,7 +43,7 @@ def main():
             raise SystemExit(f"unknown parameter '{k}'; choose from {list(P.PARAM_HELP)}")
         grid[k] = [yaml.safe_load(x) for x in v.split(",")]
     df = P.sweep(base, grid, a.locus, a.reps, a.duration, a.seed)
-    out = DATA_ROOT / "probe_sweeps" / f"{a.name}.csv"
+    out = RESULTS_DIR / "probe_sweeps" / f"{a.name}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(out, index=False)
     cols = list(grid) + ["th_mean_attached", "sim_mean_attached", "th_cv_attached", "sim_cv", "th_residence_s"]

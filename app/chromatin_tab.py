@@ -1,6 +1,6 @@
 """The dashboard's 🧬 Chromatin tab: validation report, and a browser for saved chromatin simulations.
 
-Reads only files written by scripts/run_chromatin.py / validate_chromatin.py (DATA_ROOT/chromatin/<library>/<sim>/).
+Reads only files written by scripts/run_chromatin.py / validate_chromatin.py (DATA_DIR/chromatin/<library>/<sim>/).
 """
 import json
 from pathlib import Path
@@ -12,11 +12,11 @@ import streamlit as _st
 
 import chromatin_view as V
 from player import show_player
-from simlive.io.runs import DATA_ROOT, REPO_ROOT
+from simlive.io.runs import DATA_DIR, REPO_ROOT
 from simlive.stage1_chromatin import analysis as A
 
 import style
-CHROM = DATA_ROOT / "chromatin"
+CHROM = DATA_DIR / "chromatin"
 
 
 @_st.cache_resource(show_spinner=False, max_entries=3)

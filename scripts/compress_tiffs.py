@@ -20,7 +20,7 @@ import numpy as np
 import tifffile
 
 from simlive.io.images import write_tiff
-from simlive.io.runs import DATA_ROOT
+from simlive.io.runs import RESULTS_DIR
 
 
 def is_compressed(path: Path) -> bool:
@@ -59,7 +59,7 @@ def compress_one(path: str) -> tuple[str, int, int, str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("folder", nargs="?", default=str(DATA_ROOT / "runs"))
+    ap.add_argument("folder", nargs="?", default=str(RESULTS_DIR / "runs"))
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()

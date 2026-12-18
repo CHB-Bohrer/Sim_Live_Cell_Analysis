@@ -4,7 +4,6 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-import os
 import platform
 import subprocess
 import sys
@@ -16,16 +15,22 @@ from pathlib import Path
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-# Where simulation outputs live (runs, sweeps, chromatin library). First match wins; scripts\run.cmd and
-# scripts/tutorial/update_tutorial.py use the same order: $SIMLIVE_DATA; a folder `simulation_data` next to the repo
-# folder; the owner's Dropbox data folder (the repo itself lives outside Dropbox since 2026-11-27); ~/SimLiveData
-# (the old place); else <repo>/data.
-DATA_CANDIDATES = (
-    REPO_ROOT.parent / "simulation_data",
-    Path.home() / "Dropbox" / "Live_Cell_Microscopy_Investigations" / "Sim_Live_Cell_Analysis" / "simulation_data",
-    Path.home() / "SimLiveData",
-)
-DATA_ROOT = Path(os.environ.get("SIMLIVE_DATA") or next((p for p in DATA_CANDIDATES if p.is_dir()), REPO_ROOT / "data"))
+
+
+def _local_paths() -> dict[str, Path]:
+    """Locations outside the repo, from local_paths.yaml via tools/paths.py (the one place paths are configured)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simlive_local_paths", REPO_ROOT / "tools" / "paths.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.load()
+
+
+_PATHS = _local_paths()
+DATA_DIR = _PATHS["data_dir"]            # inputs and large datasets: chromatin/ (polymer libraries)
+RESULTS_DIR = _PATHS["results_dir"]      # run outputs, scans, caches: runs/, sweeps/, mcmc_check/, probe_sweeps/
+DOCUMENTS_DIR = _PATHS["documents_dir"]  # documents and tutorial media: tutorial/
 
 
 INSTRUMENTS = Path(__file__).resolve().parents[3] / "configs" / "instruments"

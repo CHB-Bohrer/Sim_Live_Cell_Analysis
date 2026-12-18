@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 from simlive.io.atomic import atomic_write_text
-from simlive.io.runs import DATA_ROOT, REPO_ROOT, load_config
+from simlive.io.runs import DATA_DIR, REPO_ROOT, load_config
 
 
 def main():
@@ -32,7 +32,7 @@ def main():
     a = ap.parse_args()
 
     cfg = load_config(a.config, a.set)
-    lib = DATA_ROOT / "chromatin" / a.library
+    lib = DATA_DIR / "chromatin" / a.library
     lib.mkdir(parents=True, exist_ok=True)
     (lib / "library.json").write_text(json.dumps({"config": cfg, "n_requested": a.n, "first_seed": a.first_seed,
                                                   "created": datetime.now().isoformat(timespec="seconds")}, indent=2))

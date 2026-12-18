@@ -23,9 +23,13 @@ https://github.com/CHB-Bohrer/Sim_Live_Cell_Analysis, public). See README.md for
 
 ## Where the project lives (details: `docs/notes/location_and_disk.md`)
 - The git repo is `C:\Users\cbohr\Projects\Sim_Live_Cell_Analysis` (OUTSIDE Dropbox since 2026-11-27; GitHub is its backup).
-- The data stays in Dropbox: `C:\Users\cbohr\Dropbox\Live_Cell_Microscopy_Investigations\Sim_Live_Cell_Analysis\simulation_data` = runs, sweeps,
-  chromatin library, tutorial files (`SIMLIVE_DATA`; `scripts\run.cmd` and `simlive.io.runs.DATA_ROOT` look for it by that path when there is no
-  `simulation_data` next to the repo).
+- **Paths come from `local_paths.yaml`** (repo root, gitignored; template with the target layout: `local_paths.example.yaml`).
+  To relocate Dropbox folders, edit that file and run the check: `scripts\run.cmd python tools\paths.py --check` (exit 1 = a required folder is missing).
+  Keys: `dropbox_root`, `project_dropbox`, `data_dir` (chromatin library), `results_dir` (runs, sweeps, mcmc_check, probe_sweeps, logs),
+  `documents_dir` (tutorial media), `lab_notebook_dir`, `tutorial_venv`, `kokoro_dir`. Code reads them only through `tools/paths.py`
+  (`simlive.io.runs.DATA_DIR / RESULTS_DIR / DOCUMENTS_DIR`); never hard-code a path outside the repo. `SIMLIVE_DATA`, if set, overrides
+  data/results/documents (one folder for all); it is currently set as a Windows user variable to the old `simulation_data` folder.
+- Today all three point at `C:\Users\cbohr\Dropbox\Live_Cell_Microscopy_Investigations\Sim_Live_Cell_Analysis\simulation_data`.
 - `C:\Users\cbohr\SimLiveData` is a JUNCTION to `simulation_data`. Do not delete the junction's target through it.
 - The conda envs import the code through an editable install; if the repo moves, fix the `.pth` line (see the notes) or the env imports nothing.
 - Open Claude Code sessions in `C:\Users\cbohr\Projects\Sim_Live_Cell_Analysis`. Dropbox locks data files while uploading (`os.replace` can fail with WinError 5: retry).
@@ -125,10 +129,9 @@ Run the tracker twice: (a) on ground-truth masks (isolates linking error), (b) o
 - **File contracts:** each stage reads and writes defined files only (no in-memory hand-offs between stages).
   Every stage output directory contains: data files, `params.yaml` (resolved config), `seed.txt`, `provenance.json`
   (git commit, package versions, timestamp), and ground truth where applicable.
-- **Run layout:** `$SIMLIVE_DATA/runs/<run_id>/stageN_<name>/...` where `SIMLIVE_DATA` defaults to
-  `C:\Users\cbohr\Dropbox\Live_Cell_Microscopy_Investigations\Sim_Live_Cell_Analysis\simulation_data` (set in `scripts\run.cmd`; `simlive.io.runs.DATA_ROOT` does the same
-  when the env var is unset; a folder `simulation_data` next to the repo folder wins if there is one). See "Project location" at the top. `run_id` encodes the config hash + seed. Outputs are gitignored and must be
-  reproducible from config + seed. Chromatin simulations go in `$SIMLIVE_DATA/chromatin/`.
+- **Run layout:** `<results_dir>/runs/<run_id>/stageN_<name>/...` (`results_dir` from `local_paths.yaml`, see "Where the project lives").
+  `run_id` encodes the config hash + seed. Outputs are gitignored and must be
+  reproducible from config + seed. Chromatin simulations go in `<data_dir>/chromatin/`.
 - **Configs:** YAML in `configs/`, one per stage plus sweep files that expand to a list of resolved configs.
   Never hardcode parameters in code.
 - **Seeds:** all randomness flows from an explicit seed via `numpy.random.default_rng` (and `torch` / OpenMM seeds

@@ -9,7 +9,7 @@ import simlive.stage1_chromatin.library as lib
 
 @pytest.fixture()
 def fake_library(tmp_path, monkeypatch):
-    monkeypatch.setattr(lib, "DATA_ROOT", tmp_path)
+    monkeypatch.setattr(lib, "DATA_DIR", tmp_path)
     d = tmp_path / "chromatin" / "demo"
     for seed in (1, 2, 3):
         s = d / f"demo_seed{seed}"

@@ -15,10 +15,10 @@ import streamlit as st
 
 import style
 from simlive.calibration.polymer import default_scale
-from simlive.io.runs import DATA_ROOT
+from simlive.io.runs import DATA_DIR
 from simlive.stage1_chromatin import library as L
 
-CHROM = DATA_ROOT / "chromatin"
+CHROM = DATA_DIR / "chromatin"
 _COLS = {"seed": st.column_config.NumberColumn(format="%d"), "size (kb)": st.column_config.NumberColumn(format="%d"),
          "mean loop (kb)": st.column_config.NumberColumn(format="%.0f"), "run time (min)": st.column_config.NumberColumn(format="%.1f")}
 STALE_S = 180          # a "running" library that has written nothing for this long is probably not running any more

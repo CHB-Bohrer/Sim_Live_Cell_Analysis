@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from simlive.io.runs import DATA_ROOT
+from simlive.io.runs import RESULTS_DIR
 from simlive.stage6_analysis.deconvolve import SAMPLERS, make_kernel, prepare_traces
 from simlive.stage6_analysis.mcmc_check import burn_in_curve, check_convergence
 
@@ -87,9 +87,9 @@ def main() -> None:
     if a.synthetic:
         for c in synthetic_cases():
             jobs.append((c["name"], 0, c["a"], c["kern"], c["dt"], c["prior"], c["sb"], c["beta"], {"n_true": c["n_true"]}, a.samplers, a.n_burn, a.n_keep, kw))
-        out = DATA_ROOT / "mcmc_check"
+        out = RESULTS_DIR / "mcmc_check"
     else:
-        run = Path(a.run) if Path(a.run).exists() else DATA_ROOT / "runs" / a.run
+        run = Path(a.run) if Path(a.run).exists() else RESULTS_DIR / "runs" / a.run
         cfg = yaml.safe_load((run / "stage2_cells" / "params.yaml").read_text())
         d6 = run / "stage6_analysis" / a.source
         f = next(d6 / n for n in ("ms2_traces_cal.csv", "ms2_traces.csv") if (d6 / n).exists())

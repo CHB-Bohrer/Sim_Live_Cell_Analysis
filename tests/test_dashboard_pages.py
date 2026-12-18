@@ -19,10 +19,10 @@ SHOWCASE = ["loci_library_seed12_87a16d", "loci_3d_seed23_2163f4"]       # 2D li
 def _runs() -> list[str]:
     import os
 
-    from simlive.io.runs import DATA_ROOT
+    from simlive.io.runs import RESULTS_DIR
 
     names = [n for n in os.environ.get("SIMLIVE_TEST_RUNS", "").split(",") if n] or SHOWCASE
-    return [n for n in names if (DATA_ROOT / "runs" / n / "stage7_validation" / "metrics.json").exists()]
+    return [n for n in names if (RESULTS_DIR / "runs" / n / "stage7_validation" / "metrics.json").exists()]
 
 
 @pytest.fixture(scope="module")
@@ -57,7 +57,7 @@ def test_every_page_opens(apptest, key):
 def test_home_without_runs(apptest, tmp_path, monkeypatch):
     import simlive.io.runs as runs_mod
 
-    monkeypatch.setattr(runs_mod, "DATA_ROOT", tmp_path)
+    monkeypatch.setattr(runs_mod, "RESULTS_DIR", tmp_path)
     at = apptest(None, None)
     assert not at.exception, "\n".join(str(e.value) for e in at.exception)
     assert any("tutorial" in m.value for m in at.markdown), "the tutorial link is missing on the empty home page"

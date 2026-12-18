@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from simlive.io.runs import DATA_ROOT
+from simlive.io.runs import RESULTS_DIR
 from simlive.stage7_validation import ep_acquisition as aq
 from simlive.stage7_validation import ep_curve as ep
 from simlive.stage7_validation import ep_history as eh
@@ -95,7 +95,7 @@ def main() -> None:
 
     # D ------------------------------------------------------------------ 20 populations
     ax = fig.add_subplot(gs[1, 1])
-    f = DATA_ROOT / "sweeps" / "ep_polymer_modality" / "results.csv"
+    f = RESULTS_DIR / "sweeps" / "ep_polymer_modality" / "results.csv"
     if f.exists():
         df = pd.read_csv(f)
         order = [("truth (L0)", "truth", "true distance\nand ON state"), ("2d", "2d", "2D\nwidefield"), ("zstack", "zstack", "3D\nz-stack"), ("biplane", "biplane", "3D\nbiplane")]

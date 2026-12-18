@@ -11,7 +11,7 @@ import argparse
 import json
 from pathlib import Path
 
-from simlive.io.runs import DATA_ROOT
+from simlive.io.runs import RESULTS_DIR
 from simlive.stage6_analysis.deconvolve import SAMPLERS, deconvolve_run
 
 
@@ -22,7 +22,7 @@ def main() -> None:
     ap.add_argument("--sampler", default="auto", choices=("auto",) + tuple(SAMPLERS),
                     help="auto (default): gibbs_shift, convergence-checked per cell, parallel tempering for the cells that fail")
     a = ap.parse_args()
-    run = Path(a.run) if Path(a.run).exists() else DATA_ROOT / "runs" / a.run
+    run = Path(a.run) if Path(a.run).exists() else RESULTS_DIR / "runs" / a.run
     tag = "" if a.sampler in ("auto", "gibbs_shift") else f"_{a.sampler}"
     sc = deconvolve_run(run, ("truth",), progress=lambda s: print(s, flush=True), n_keep=a.samples, sampler=a.sampler, tag=tag)
     sj = run / "stage6_analysis" / "scores.json"

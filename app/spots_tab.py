@@ -19,7 +19,7 @@ import yaml
 from matplotlib.patches import Circle, Rectangle
 
 import style
-from simlive.io.runs import DATA_ROOT, REPO_ROOT
+from simlive.io.runs import RESULTS_DIR, REPO_ROOT
 from simlive.stage5_linking.celldata import load_cell
 from simlive.stage6_analysis import dog_viterbi as DV
 from simlive.stage6_analysis import spots as SP
@@ -827,7 +827,7 @@ def _part_flat(run: Path):
 
 def _part_ms2_sweep():
     st.markdown("### 3d · How bright must the MS2 spot be? (sweep over many movies)")
-    f = DATA_ROOT / "sweeps" / "ms2_brightness" / "results.csv"
+    f = RESULTS_DIR / "sweeps" / "ms2_brightness" / "results.csv"
     if not f.exists():
         st.info("No sweep yet: `scripts\\run.cmd python scripts\\sweep_ms2_brightness.py` (about 3 minutes per movie).")
         return
@@ -865,7 +865,7 @@ def _part_ms2_sweep():
 
 def _part_copies_sweep():
     st.markdown("### 3e · Several copies and stray spots: does the linker keep them apart? (sweep over many movies)")
-    f = DATA_ROOT / "sweeps" / "copies_strays" / "results.csv"
+    f = RESULTS_DIR / "sweeps" / "copies_strays" / "results.csv"
     if not f.exists():
         st.info("No sweep yet: `scripts\\run.cmd python scripts\\sweep_copies_strays.py` (about 3 minutes per movie, 25 movies).")
         return

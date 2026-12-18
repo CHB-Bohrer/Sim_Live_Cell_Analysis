@@ -27,8 +27,12 @@ from kokoro_onnx import Kokoro
 REPO = pathlib.Path(__file__).resolve().parents[3]
 OUT = REPO / "docs" / "tutorial" / "audio"
 OUT.mkdir(exist_ok=True)
-MODEL = pathlib.Path.home() / "kokoro_tmp" / "model"
-FFMPEG = pathlib.Path.home() / "shotenv_tmp" / "v" / "Lib" / "site-packages" / "imageio_ffmpeg" / "binaries" / "ffmpeg-win-x86_64-v7.1.exe"
+sys.path.insert(0, str(REPO / "tools"))
+import paths as _paths  # noqa: E402  (locations from local_paths.yaml: kokoro_dir, tutorial_venv)
+
+_P = _paths.load()
+MODEL = _P["kokoro_dir"] / "model"
+FFMPEG = _P["tutorial_venv"] / "Lib" / "site-packages" / "imageio_ffmpeg" / "binaries" / "ffmpeg-win-x86_64-v7.1.exe"
 beats = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
 VOICE = sys.argv[2] if len(sys.argv) > 2 else "af_heart"
 SPEED = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0

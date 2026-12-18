@@ -1,0 +1,26 @@
+# Template for local_paths.yaml (the per-PC copy, gitignored). Copy this file to local_paths.yaml and adjust.
+# This template shows the TARGET layout:
+#   code:      C:\Users\<you>\Projects\Sim_Live_Cell_Analysis          (this git repo)
+#   Dropbox:   <Dropbox>\Projects\Sim_Live_Cell_Analysis\
+#                  data\          inputs, large datasets   (chromatin\ polymer library)
+#                  results_raw\   run outputs, scans, caches (runs\, sweeps\, mcmc_check\, probe_sweeps\, logs\)
+#                  documents\     paper, design doc, tutorials, notes (tutorial\ screenshots and videos)
+#   notebook:  <Dropbox>\1 OSU Lab\Lab_Notebook\projects\live-cell-analysis\
+#
+# Check with:  scripts\run.cmd python tools\paths.py --check   (exits 1 if a required folder is missing)
+# Values may use {home} (your user folder), {repo} (this repo) and {other_key}. / and \ both work.
+# The environment variable SIMLIVE_DATA, if set, overrides data_dir, results_dir and documents_dir (one folder for all).
+
+dropbox_root: "{home}/Dropbox"
+project_dropbox: "{dropbox_root}/Projects/Sim_Live_Cell_Analysis"
+
+# These three default to the values shown when left out, so moving the project means changing project_dropbox only.
+# data_dir: "{project_dropbox}/data"
+# results_dir: "{project_dropbox}/results_raw"
+# documents_dir: "{project_dropbox}/documents"
+
+lab_notebook_dir: "{dropbox_root}/1 OSU Lab/Lab_Notebook/projects/live-cell-analysis"
+
+# Optional, only for re-making the narrated tutorial (local venvs, rebuildable; see docs/tutorial/README.md).
+tutorial_venv: "{home}/shotenv_tmp/v"
+kokoro_dir: "{home}/kokoro_tmp"

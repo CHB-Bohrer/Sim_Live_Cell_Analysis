@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from simlive.io.runs import DATA_ROOT
+from simlive.io.runs import RESULTS_DIR
 from simlive.stage6_analysis.compare import compare
 from simlive.stage6_analysis.bleach import bleach_correct_run
 from simlive.stage6_analysis.ms2 import analyse_run_ms2
@@ -28,7 +28,7 @@ def main() -> None:
     ap.add_argument("--no-3d", action="store_true", help="skip the 3D versions of z-stack runs")
     ap.add_argument("--ms2-only", action="store_true", help="only (re)compute the MS2 spot traces (runs with transcription)")
     a = ap.parse_args()
-    run = Path(a.run) if Path(a.run).exists() else DATA_ROOT / "runs" / a.run
+    run = Path(a.run) if Path(a.run).exists() else RESULTS_DIR / "runs" / a.run
     analyse_run_ms2(run, a.workers)                     # MS2 spot traces, if the run has the transcription model
     sj = run / "stage6_analysis" / "scores.json"         # photobleaching correction of the saved intensities (background removed first)
     scores = json.loads(sj.read_text()) if sj.exists() else {}

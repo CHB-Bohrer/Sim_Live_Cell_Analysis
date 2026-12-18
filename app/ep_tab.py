@@ -13,13 +13,13 @@ import streamlit as st
 
 import style
 import sweep_plot
-from simlive.io.runs import DATA_ROOT
+from simlive.io.runs import RESULTS_DIR
 from simlive.stage7_validation import ep_acquisition as aq
 from simlive.stage7_validation import ep_curve as ep
 from simlive.stage7_validation import ep_history as eh
 from simlive.stage7_validation import ep_polymer as pp
 
-SWEEPS = DATA_ROOT / "sweeps"
+SWEEPS = RESULTS_DIR / "sweeps"
 
 
 @st.cache_resource(show_spinner=False, max_entries=6)

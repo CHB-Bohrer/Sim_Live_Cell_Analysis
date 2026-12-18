@@ -31,7 +31,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from simlive.io.runs import DATA_ROOT, REPO_ROOT, load_config
+from simlive.io.runs import RESULTS_DIR, REPO_ROOT, load_config
 from simlive.pipelines.tracking_demo import run_tracking_demo
 
 VARIANTS = {"one_path": {"max_copies": 1, "pair_prior": "none"}, "multi": {"pair_prior": "none"},
@@ -86,7 +86,7 @@ def main() -> None:
     ap.add_argument("--variants", default=None, help="comma-separated analyses (default: the four of VARIANTS)")
     ap.add_argument("--reanalyse", default=None, metavar="TAG", help="analyse the movies in results.csv again; writes <TAG>_<variant>.csv")
     a = ap.parse_args()
-    out = DATA_ROOT / "sweeps" / a.name
+    out = RESULTS_DIR / "sweeps" / a.name
     out.mkdir(parents=True, exist_ok=True)
     res_f = out / "results.csv"
     variants = {**VARIANTS, **EXTRA}
@@ -101,7 +101,7 @@ def main() -> None:
                     continue
                 t0 = time.time()
                 rows.append({"stray_rate_per_min": r.stray_rate_per_min, "seed": r.seed, "analysis": name, "run": r.run,
-                             **analyse(DATA_ROOT / "runs" / r.run, over, a.workers)})
+                             **analyse(RESULTS_DIR / "runs" / r.run, over, a.workers)})
                 rows[-1]["seconds"] = round(time.time() - t0)
                 pd.DataFrame(rows).to_csv(f, index=False)
                 x = rows[-1]
@@ -120,7 +120,7 @@ def main() -> None:
                     f"imaging_errors.stray_spots.rate_per_min={rate}", f"imaging_errors.stray_spots.enabled={'true' if rate > 0 else 'false'}", *a.set]
             cfg = load_config(a.config, sets)
             t0 = time.time()
-            run = run_tracking_demo(cfg, DATA_ROOT / "runs", progress=lambda s: None)
+            run = run_tracking_demo(cfg, RESULTS_DIR / "runs", progress=lambda s: None)
             base = {"stray_rate_per_min": rate, "seed": seed}
             for name, over in chosen.items():
                 rows.append({**base, "analysis": name, "run": run.name, **analyse(run, over, a.workers)})

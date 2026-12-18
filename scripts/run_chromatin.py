@@ -8,7 +8,7 @@ Output: %SIMLIVE_DATA%\\chromatin\\<library>\\<name>_seed<seed>\\ (see simlive/s
 import argparse
 from pathlib import Path
 
-from simlive.io.runs import DATA_ROOT, REPO_ROOT, load_config
+from simlive.io.runs import DATA_DIR, REPO_ROOT, load_config
 from simlive.stage1_chromatin.polymer3d import run_chromatin_simulation
 
 
@@ -21,7 +21,7 @@ def main():
     ap.add_argument("--out", type=Path, help="exact output folder (overrides --library)")
     a = ap.parse_args()
     cfg = load_config(a.config, a.set)
-    out = a.out or DATA_ROOT / "chromatin" / a.library / f"{cfg['name']}_seed{a.seed}"
+    out = a.out or DATA_DIR / "chromatin" / a.library / f"{cfg['name']}_seed{a.seed}"
     print(f"Output: {out}")
     meta = run_chromatin_simulation(cfg, out, a.seed)
     print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in meta.items()})

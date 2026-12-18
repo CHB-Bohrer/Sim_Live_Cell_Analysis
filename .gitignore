@@ -24,3 +24,6 @@ docs/tutorial/audio/
 
 # working files of the design-document build (docs/paper/build.py)
 docs/paper/build/
+
+# per-PC locations outside the repo (template: local_paths.example.yaml; check: python tools/paths.py --check)
+local_paths.yaml

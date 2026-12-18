@@ -26,7 +26,7 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 
-from simlive.io.runs import DATA_ROOT
+from simlive.io.runs import RESULTS_DIR
 from simlive.stage7_validation import ep_acquisition as aq
 from simlive.stage7_validation import ep_curve as ep
 from simlive.stage7_validation import ep_history as eh
@@ -197,7 +197,7 @@ def write(exp: str, rows: list[dict]) -> pd.DataFrame:
            "sensitivity", "false_pos", "rule_", "noise_")
     lead = [c for c in df.columns if c not in ("seed", "run", "seconds") and not c.startswith(res)]
     cols = lead + ["seed", "run", "seconds"] + [c for c in df.columns if c not in lead + ["seed", "run", "seconds"]]
-    out = DATA_ROOT / "sweeps" / f"ep_polymer_{exp}"
+    out = RESULTS_DIR / "sweeps" / f"ep_polymer_{exp}"
     out.mkdir(parents=True, exist_ok=True)
     df[cols].to_csv(out / "results.csv", index=False)
     print(f"wrote {out / 'results.csv'} ({len(df)} rows)", flush=True)

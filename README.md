@@ -36,11 +36,11 @@ Everything runs through `scripts\run.cmd`, which uses the `simlive` conda env fr
 | Chromatin: re-check against known Mirny-lab results | `scripts\run.cmd python scripts\validate_chromatin.py all` (about 80 min on the GPU) -> [docs/chromatin_validation.md](docs/chromatin_validation.md) |
 | Chromatin: build a library of simulations (resumable) | `scripts\run.cmd python scripts\run_chromatin_library.py --config configs\chromatin\library_loop_extrusion.yaml --library loop_extrusion --n 100` (default 10 Mb region, 8000 production blocks = 61 min of polymer time; ~43 min each, ~73 h of GPU for 100; change `polymer.n_monomers` for another region size) |
 | Polymer calibration (nm and seconds per polymer unit) from the saved validation simulations | `scripts\run.cmd python scripts\calibrate_chromatin.py` (writes `configs\calibration\default.json`) |
-| Compare settings over several seeds | `scripts\run.cmd python scripts\sweep.py --name mytest --seeds 1-5 --grid tracking.mode=greedy,ilp` (results in `%SIMLIVE_DATA%\sweeps\mytest\`) |
-| View the tracked cells from that run | `scripts\run.cmd python scripts\view_run.py %SIMLIVE_DATA%\runs\<run_id> --labels stage4_segtrack\tracked_auto_masks.tif` |
+| Compare settings over several seeds | `scripts\run.cmd python scripts\sweep.py --name mytest --seeds 1-5 --grid tracking.mode=greedy,ilp` (results in `<results_dir>\sweeps\mytest\`) |
+| View the tracked cells from that run | `scripts\run.cmd python scripts\view_run.py <results_dir>\runs\<run_id> --labels stage4_segtrack\tracked_auto_masks.tif` |
 | Make a fake demo movie (old, locus-only toy) | `scripts\run.cmd python scripts\make_demo_run.py` |
-| **Look at a simulation (interactive window)** | `scripts\run.cmd python scripts\view_run.py %SIMLIVE_DATA%\runs\demo` |
-| Save it as a GIF or a PNG instead | `scripts\run.cmd python scripts\view_run.py %SIMLIVE_DATA%\runs\demo --save out.gif` |
+| **Look at a simulation (interactive window)** | `scripts\run.cmd python scripts\view_run.py <results_dir>\runs\demo` |
+| Save it as a GIF or a PNG instead | `scripts\run.cmd python scripts\view_run.py <results_dir>\runs\demo --save out.gif` |
 
 Viewer controls: slider or left/right arrows = frame, space = play/pause, `l` = toggle cell-mask overlay
 (each persistent cell ID keeps its color), `i` = toggle cell-ID numbers. Works on any run directory containing
@@ -85,11 +85,11 @@ Segmentation here is a classical threshold + watershed baseline; Cellpose/StarDi
 
 ```
 configs/     YAML parameter files and sweeps
-data/        only .gitkeep placeholders. Real outputs live OUTSIDE the repo (not in git) in %SIMLIVE_DATA%,
-             default = a folder `simulation_data` next to this repo folder, else the owner's
-             %USERPROFILE%\Dropbox\Live_Cell_Microscopy_Investigations\Sim_Live_Cell_Analysis\simulation_data
-             (set by scripts\run.cmd), else C:\Users\<you>\SimLiveData:
-             runs/<run_id>/stageN_<name>/, sweeps/<name>/, chromatin/ (polymer simulation library)
+data/        only .gitkeep placeholders. Real data and outputs live OUTSIDE the repo (not in git), in the folders
+             named in local_paths.yaml (copy local_paths.example.yaml; check: scripts\run.cmd python tools\paths.py --check):
+             data_dir/chromatin/ (polymer simulation library); results_dir/runs/<run_id>/stageN_<name>/, results_dir/sweeps/<name>/;
+             documents_dir/tutorial/. SIMLIVE_DATA, if set, overrides all three; with neither, <repo>/data is used.
+tools/       paths.py: the one place that reads local_paths.yaml
 scripts/     run.cmd, view_run.py, make_demo_run.py, install scripts
 src/simlive/ stage1_chromatin ... stage7_validation, calibration, io
 tests/       pytest (GPU tests marked `gpu`)

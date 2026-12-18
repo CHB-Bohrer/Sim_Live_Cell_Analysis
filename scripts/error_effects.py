@@ -11,7 +11,7 @@ against the truth. About 1-2 minutes per error source. Resumable: rows already i
 import argparse
 from pathlib import Path
 
-from simlive.io.runs import DATA_ROOT
+from simlive.io.runs import RESULTS_DIR
 from simlive.stage7_validation.error_effects import run_error_effects
 
 
@@ -22,7 +22,7 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--keep-work", action="store_true", help="keep the re-rendered movies (several GB)")
     a = ap.parse_args()
-    run = Path(a.run) if Path(a.run).exists() else DATA_ROOT / "runs" / a.run
+    run = Path(a.run) if Path(a.run).exists() else RESULTS_DIR / "runs" / a.run
     run_error_effects(run, a.sources.split(",") if a.sources else None, a.workers, keep_work=a.keep_work,
                       progress=lambda s: print(s, flush=True))
     print("finished", flush=True)

@@ -1,7 +1,7 @@
 """The chromatin simulation LIBRARY: many independent saved simulations that movies draw from.
 
-Layout:  <DATA_ROOT>/chromatin/<library>/<name>_seed<seed>/   (one folder per simulation, see polymer3d.py)
-         <DATA_ROOT>/chromatin/<library>/library.json         what the library is (config, seeds, versions)
+Layout:  <data_dir>/chromatin/<library>/<name>_seed<seed>/   (one folder per simulation, see polymer3d.py; data_dir from local_paths.yaml)
+         <data_dir>/chromatin/<library>/library.json       what the library is (config, seeds, versions)
 
 A movie picks a library and gives every cell its own simulation (`assign_simulations`), then reads that simulation's
 locus trajectories (`locus_trajectories`). Mapping the polymer's coordinates and time into a nucleus, nm and seconds is
@@ -15,11 +15,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from simlive.io.runs import DATA_ROOT
+from simlive.io.runs import DATA_DIR
 
 
 def library_dir(library: str) -> Path:
-    return DATA_ROOT / "chromatin" / library
+    return DATA_DIR / "chromatin" / library
 
 
 def list_library(library: str) -> pd.DataFrame:

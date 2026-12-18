@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 
-from simlive.io.runs import DATA_ROOT, REPO_ROOT, load_config
+from simlive.io.runs import DATA_DIR, REPO_ROOT, load_config
 from simlive.stage1_chromatin import analysis as A
 from simlive.stage1_chromatin.polymer3d import build_ctcf
 
@@ -30,7 +30,7 @@ LABEL = {"val_polymer": "confined polymer (no extrusion)", "val_lef_free": "loop
          "val_lef_ctcf": "loop extrusion + impermeable boundaries", "val_lef_leaky": "loop extrusion + leaky boundaries (stall 0.99)",
          "val_lef_loops": "designed convergent loop anchors (120-180 kb apart)"}
 COLOR = {"val_polymer": "tab:gray", "val_lef_free": "tab:blue", "val_lef_ctcf": "tab:red", "val_lef_leaky": "tab:orange", "val_lef_loops": "tab:green"}
-LIB = DATA_ROOT / "chromatin" / "validation"
+LIB = DATA_DIR / "chromatin" / "validation"
 IMG = REPO_ROOT / "docs" / "img" / "chromatin"
 
 

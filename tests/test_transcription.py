@@ -102,7 +102,7 @@ def test_sampling_warnings():
 def fake_lib(tmp_path, monkeypatch):
     import json
     import simlive.stage1_chromatin.library as lib
-    monkeypatch.setattr(lib, "DATA_ROOT", tmp_path)
+    monkeypatch.setattr(lib, "DATA_DIR", tmp_path)
     s = tmp_path / "chromatin" / "demo" / "demo_seed1"
     s.mkdir(parents=True)
     (s / "meta.json").write_text(json.dumps({"seed": 1, "n_monomers": 1000, "md_steps_per_second": 3000.0, "wall_seconds_total": 60.0,

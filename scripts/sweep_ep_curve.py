@@ -37,7 +37,7 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 
-from simlive.io.runs import DATA_ROOT
+from simlive.io.runs import RESULTS_DIR
 from simlive.stage7_validation import ep_curve as ep
 
 BASE_M = ep.Measurement(sigma_nm=57.0, dims=2, shift_nm=0.0, miss_rate=0.05, outlier_rate=0.02)
@@ -89,7 +89,7 @@ def write(exp: str, rows: list[dict]) -> pd.DataFrame:
     lead = [c for c in df.columns if c not in ("seed", "run", "seconds") and not c.startswith(("contrast", "fold", "d_half", "p_far", "curve_err", "frames_used", "n_on",
                                                                                               "excludes", "sensitivity", "false_pos", "n_cells_used"))]
     cols = lead + ["seed", "run", "seconds"] + [c for c in df.columns if c not in lead + ["seed", "run", "seconds"]]
-    out = DATA_ROOT / "sweeps" / f"ep_curve_{exp}"
+    out = RESULTS_DIR / "sweeps" / f"ep_curve_{exp}"
     out.mkdir(parents=True, exist_ok=True)
     df[cols].to_csv(out / "results.csv", index=False)
     print(f"wrote {out / 'results.csv'} ({len(df)} rows)", flush=True)

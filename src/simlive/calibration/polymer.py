@@ -22,10 +22,10 @@ from pathlib import Path
 
 import numpy as np
 
-from simlive.io.runs import DATA_ROOT, REPO_ROOT
+from simlive.io.runs import DATA_DIR, REPO_ROOT
 
 CALIBRATION_DIR = REPO_ROOT / "configs" / "calibration"
-VAL_DIR = DATA_ROOT / "chromatin" / "validation"
+VAL_DIR = DATA_DIR / "chromatin" / "validation"
 SIMS = ("val_polymer_seed1", "val_polymer_seed2", "val_lef_free_seed1", "val_lef_free_seed2", "val_lef_leaky_seed1", "val_lef_leaky_seed2",
         "val_lef_ctcf_seed1", "val_lef_ctcf_seed2", "val_lef_loops_seed1", "val_lef_loops_seed2")
 LAGS = np.array([1, 2, 5, 10, 20, 50, 100, 200, 400], float)        # blocks

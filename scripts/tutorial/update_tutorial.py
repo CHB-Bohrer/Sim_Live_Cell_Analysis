@@ -31,12 +31,15 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 TUT = REPO / "docs" / "tutorial"
 STAMP = TUT / "shots_stamp.json"
-# Same search order as simlive.io.runs.DATA_ROOT and scripts\run.cmd (this script may run outside the simlive env).
-_DATA_CANDIDATES = (REPO.parent / "simulation_data",
-                    pathlib.Path.home() / "Dropbox" / "Live_Cell_Microscopy_Investigations" / "Sim_Live_Cell_Analysis" / "simulation_data",
-                    pathlib.Path.home() / "SimLiveData")
-DATA = pathlib.Path(os.environ.get("SIMLIVE_DATA") or next((p for p in _DATA_CANDIDATES if p.is_dir()), _DATA_CANDIDATES[-1]))
-KOKORO_PY = pathlib.Path.home() / "kokoro_tmp" / "v" / "Scripts" / "python.exe"
+# Locations come from local_paths.yaml through tools/paths.py (stdlib only: this script runs in the screenshot venv, not the simlive env).
+sys.path.insert(0, str(REPO / "tools"))
+import paths as _paths  # noqa: E402
+
+_P = _paths.load()
+RESULTS = _P["results_dir"]                      # runs/ and sweeps/ the pictures show
+MEDIA = _P["documents_dir"] / "tutorial"         # screenshots and capture logs
+KOKORO_DIR = _P.get("kokoro_dir") or REPO / "_no_kokoro_dir_set"
+KOKORO_PY = KOKORO_DIR / "v" / "Scripts" / "python.exe"
 PORT = 8502
 MAX_CHARS = 250
 
@@ -56,7 +59,7 @@ def _newest(files) -> float:
 
 def run_signature(run: str) -> float:
     """Newest result file of a run (stage 6 and 7 tables and scores): re-analysing a run makes its pictures stale."""
-    r = DATA / "runs" / run
+    r = RESULTS / "runs" / run
     files = [f for d in ("stage6_analysis", "stage7_validation") for pat in ("*.csv", "*.json", "*/*.csv", "*/*.json") for f in (r / d).glob(pat)
              if "before_" not in str(f)]
     return _newest(files)
@@ -65,7 +68,7 @@ def run_signature(run: str) -> float:
 def sweep_signature(pattern: str) -> float:
     if not pattern:
         return 0.0
-    return _newest(d / "results.csv" for d in (DATA / "sweeps").iterdir() if d.is_dir() and fnmatch.fnmatch(d.name, pattern)) if (DATA / "sweeps").exists() else 0.0
+    return _newest(d / "results.csv" for d in (RESULTS / "sweeps").iterdir() if d.is_dir() and fnmatch.fnmatch(d.name, pattern)) if (RESULTS / "sweeps").exists() else 0.0
 
 
 def fingerprint(shot: str) -> dict:
@@ -122,11 +125,12 @@ def capture(names: list[str]) -> None:
         print("no screenshot to take")
         return
     keys = sorted({k for n in names for k in SHOTS[n][0]})
-    out = DATA / "tutorial" / f"shots_{datetime.datetime.now():%Y-%m-%d_%H%M}"
+    out = MEDIA / f"shots_{datetime.datetime.now():%Y-%m-%d_%H%M}"
+    MEDIA.mkdir(parents=True, exist_ok=True)
     proc = None
     if not _listening(PORT):
         print(f"starting a dashboard on port {PORT} for the screenshots ...", flush=True)
-        log = open(DATA / "tutorial" / "capture_dashboard.log", "w", encoding="utf-8")
+        log = open(MEDIA / "capture_dashboard.log", "w", encoding="utf-8")
         proc = subprocess.Popen(["cmd", "/c", str(REPO / "scripts" / "run.cmd"), "python", "-m", "streamlit", "run", "app/dashboard.py", "--server.port", str(PORT),
                                  "--server.address", "127.0.0.1", "--server.headless", "true", "--browser.gatherUsageStats", "false"], cwd=REPO, stdout=log, stderr=log)
         t0 = time.time()
@@ -221,7 +225,7 @@ def voice() -> None:
     if not KOKORO_PY.exists():
         print(f"voice: no Kokoro environment at {KOKORO_PY} (set-up: header of scripts/tutorial/video/make_clips_kokoro.py); the browser voice reads edited sentences")
         return
-    f = pathlib.Path.home() / "kokoro_tmp" / "beats.json"
+    f = KOKORO_DIR / "beats.json"
     f.write_text(json.dumps([{k: b[k] for k in ("key", "text", "h")} for b in beats()]), encoding="utf-8")
     subprocess.run([str(KOKORO_PY), str(HERE / "video" / "make_clips_kokoro.py"), str(f), "af_heart"], check=True)
 

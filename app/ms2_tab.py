@@ -16,11 +16,11 @@ import streamlit as st
 import yaml
 
 import style
-from simlive.io.runs import DATA_ROOT, REPO_ROOT
+from simlive.io.runs import RESULTS_DIR, REPO_ROOT
 from simlive.stage1_chromatin.copies import trace_label
 from simlive.stage6_analysis import deconvolve as DC
 
-RUNS = DATA_ROOT / "runs"
+RUNS = RESULTS_DIR / "runs"
 TRUE_C, FIT_C, MEAS_C, ON_C = "#e5e7eb", "#2dd4bf", "#60a5fa", "#a16207"
 
 

@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from simlive.io.runs import DATA_ROOT, REPO_ROOT, load_config
+from simlive.io.runs import RESULTS_DIR, REPO_ROOT, load_config
 from simlive.pipelines.tracking_demo import run_tracking_demo
 
 KEEP = ("found_on", "detected_on", "false_on_off", "median_error_um", "frac_far", "intensity_r", "call_sensitivity", "call_specificity")
@@ -51,7 +51,7 @@ def main() -> None:
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VAL", help="extra overrides for every movie")
     ap.add_argument("--workers", type=int, default=None)
     a = ap.parse_args()
-    out = DATA_ROOT / "sweeps" / a.name
+    out = RESULTS_DIR / "sweeps" / a.name
     out.mkdir(parents=True, exist_ok=True)
     res_f = out / "results.csv"
     done = pd.read_csv(res_f) if res_f.exists() else pd.DataFrame()
@@ -66,7 +66,7 @@ def main() -> None:
             cfg = load_config(a.config, [f"seed={seed}", "tracking.skip=true", "loci.probes.enabled=true", "loci.transcription.enabled=true",
                                          f"loci.transcription.photons_per_loop_s={ppl}", *a.set])
             t0 = time.time()
-            run = run_tracking_demo(cfg, DATA_ROOT / "runs", progress=lambda s: None)
+            run = run_tracking_demo(cfg, RESULTS_DIR / "runs", progress=lambda s: None)
             sc = json.loads((run / "stage6_analysis" / "scores.json").read_text())
             row = {"ratio": R, "seed": seed, "photons_per_loop_s": ppl, "run": run.name, "seconds": round(time.time() - t0)}
             for key, tag in (("ms2_calibrated", "promoter"), ("ms2", "promoter_raw")):
