@@ -51,11 +51,12 @@ Two steps, two virtual environments (the setup of the second is in the header of
 2. kokoro venv: `python scripts/tutorial/video/make_clips_kokoro.py C:/Users/<you>/kokoro_tmp/beats.json af_heart` (other voices: af_bella, am_michael, bf_emma; optional third argument = speed). About 10 minutes for all 250 sentences, much less after an edit.
 `make_clips.py` without `--export` is the older route with Microsoft's online voices (edge-tts, sends the text to Microsoft). To share the clips, attach `docs/tutorial/audio` to a release.
 
-## The MP4 (49 min; 720p = 98 MB, full size 1600x900 = 128 MB)
-Download it from the release: https://github.com/CHB-Bohrer/Sim_Live_Cell_Analysis/releases/tag/tutorial-video-2026-11-26
-This version (2026-11-26) matches the interactive tutorial as of commit 57073b5: the recorded Kokoro af_heart clips at normal speed (1x; only the web player defaults to 2x),
-the redrawn transcription scene (2026-10-26), the stray-spot wording fix and the 2026-11-10 screenshots of the re-run results. Earlier releases stay:
-https://github.com/CHB-Bohrer/Sim_Live_Cell_Analysis/releases/tag/tutorial-video-2026-10-25 (49 min, Kokoro, older screenshots),
+## The MP4 (49 min; 720p = 87 MB, full size = 126 MB)
+Download it from the newest release on GitHub: https://github.com/CHB-Bohrer/Sim_Live_Cell_Analysis/releases/tag/tutorial-video-2026-10-25
+(49 min, Kokoro af_heart at normal speed, screenshots of 2026-10-25).
+A newer render, 2026-11-26, was made on the owner's PC (`video_2026-11-26/release`; it matches the tutorial as of commit 57073b5: redrawn
+transcription scene, stray-spot wording fix, 2026-11-10 screenshots) but was NEVER uploaded: GitHub has no release with that tag, not even
+a draft (checked 2026-12-22). Until it is uploaded as `tutorial-video-2026-11-26`, every link points to 2026-10-25. Earlier releases stay:
 https://github.com/CHB-Bohrer/Sim_Live_Cell_Analysis/releases/tag/tutorial-video-2026-10-20 (52 min, Microsoft Jenny voice) and
 https://github.com/CHB-Bohrer/Sim_Live_Cell_Analysis/releases/tag/tutorial-video-2026-10-17 (48 min, voice ~0.7 s ahead of the picture).
 It is NOT in the git tree, to keep the repository small (an earlier 46-minute version, `docs/tutorial/tutorial_720p.mp4`, is still in the git history; it was removed from the tree on 2026-10-17).

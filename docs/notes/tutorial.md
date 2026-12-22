@@ -17,11 +17,12 @@ Working notes moved verbatim from `CLAUDE.md` on 2026-11-27 (section order kept)
   flagged clips differ only in how numbers and names are written.
 - After editing narration: copy the tour to the website repo as before, then run the three commands in that README (only changed sentences
   are re-recorded). Otherwise the edited sentences fall back to the browser voice on the website.
-- FOUND, NOT FIXED: release `tutorial-video-2026-11-26` (called CURRENT below) is not public. Its page answers 404 and the remote has no
-  such tag; GitHub lists only 2026-10-17, -10-20 and -10-25. `README.md`, `status.json`, `app/style.py` and `docs/tutorial/README.md` link
-  to it, so those links are broken. The website's tutorials page still links to 2026-10-25, which works. Likely a draft that was never
-  published, or a failed upload: only the owner (or a signed-in session) can see drafts. Left for the owner, because publishing a release
-  needs their OK and the files are on the PC (`video_2026-11-26/release`).
+- FOUND: release `tutorial-video-2026-11-26` (called CURRENT below) does not exist on GitHub. Its page answers 404, the remote has no such
+  tag, and the release list read with repository access (drafts included) holds only 2026-10-17, -10-20 and -10-25. So the upload of
+  2026-11-26 never happened, and `README.md`, `status.json`, `app/style.py` and `docs/tutorial/README.md` linked to a 404.
+  FIXED the links: all four point to `tutorial-video-2026-10-25` again (the website's tutorials page always did). NOT done: uploading the
+  2026-11-26 movie. The files are on the PC (`video_2026-11-26/release`) and publishing a release needs the owner's OK; after the upload,
+  move the four links forward.
 - NOT done: the dashboard's copy on the PC is untouched (it has its own clips); the MP4 was not re-made; the voice itself is unchanged
   (`af_heart`, the owner's pick of 2026-10-25). The owner was sent samples of other voices on the same day; a change of voice means
   re-running `make_tour_clips.py --voice <name>` for both tours and re-making the movies.
