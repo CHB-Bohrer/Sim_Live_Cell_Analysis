@@ -33,7 +33,7 @@ Working notes moved verbatim from `CLAUDE.md` on 2026-11-27 (section order kept)
 - **Needs the user (cannot be fixed here):** measured values for every placeholder (MS2 brightness R, instrument / camera, probe kinetics, stray-spot
   rate and brightness, wrong-pick share for the E-P fit), a measured MSD for the polymer calibration, a real movie; which meaning of nucleus
   "steadiness"; whether loops should live longer (more blocks per simulation) and whether a surrogate distance process should cover > 61 min movies;
-  the plain-polymer library (73 h of GPU) needs a go-ahead; `gh auth refresh -s workflow` to enable docs/ci/syntax.yml. (The two stale
+  (the plain-polymer library has since been run, 100 of 100; the syntax workflow is active since 2026-12-22). (The two stale
   `.git/worktrees` entries that made git print "Permission denied" are gone since the 2026-11-21 move: the copy had normal permissions.)
 - **Planned work, not defects (unchanged):** stage 5 stitching of broken / switched tracks, 3D tracking and 3D cell isolation, Ultrack / TrackMate,
   density and frame-interval scans, choosing spots with promoter + enhancer + MS2 jointly, sister chromatids, E-P pool from the 100-simulation library.

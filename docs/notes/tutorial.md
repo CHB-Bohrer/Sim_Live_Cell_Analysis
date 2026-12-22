@@ -2,6 +2,25 @@
 
 Working notes moved verbatim from `CLAUDE.md` on 2026-11-27 (section order kept). Add new dated sections at the top; delete statements that are no longer true.
 
+## 2026-12-22: recorded narration published with the website copy of the tour (user: "I dont really like the voice sound on the tutorials")
+- Found: the lab website's copy of the tour (`CHB-Bohrer.github.io`, `tutorials/sim-live-cell-analysis/`) had no `audio/` folder. The clips are
+  gitignored here and existed only on the owner's PC, so every visitor heard the browser's built-in voice (in Chrome: "Google US English"),
+  at the default 2x. The LEAR tour on the website had the same gap.
+- Now recorded and committed IN THE WEBSITE REPO (not here): 250 clips, Kokoro `af_heart`, speed 1.0, 44.7 min, 21.9 MB, 64 kb/s mono MP3.
+  The tour text there was identical to `docs/tutorial` at commit 8a3ade4 (250 of 250 sentence hashes).
+- Tools are in the website repo, `tools/tour_audio/` (README there): `export_beats.mjs` reads the sentences from the scene files with Node
+  (no browser; same 250 sentences and hashes as `make_clips.py --export`); `make_tour_clips.py` records with kokoro-onnx (any tour folder,
+  ffmpeg from PATH, and a limiter for the sentences whose peaks exceed full scale, 15 of 250: `make_clips_kokoro.py` here writes 16-bit WAV,
+  which clips those peaks); `check_tour_audio.py` opens the tour in headless Chrome and fails unless every sentence has a matching clip that
+  loads and the recorded voice is the default; `check_clips_asr.py` transcribes every clip (Whisper base.en through sherpa-onnx).
+- Checked in the cloud, NOT by ear (no audio output there): 250 of 250 clips match and load; recognizer word error 6.4%, and the three
+  flagged clips differ only in how numbers and names are written.
+- After editing narration: copy the tour to the website repo as before, then run the three commands in that README (only changed sentences
+  are re-recorded). Otherwise the edited sentences fall back to the browser voice on the website.
+- NOT done: the dashboard's copy on the PC is untouched (it has its own clips); the MP4 was not re-made; the voice itself is unchanged
+  (`af_heart`, the owner's pick of 2026-10-25). The owner was sent samples of other voices on the same day; a change of voice means
+  re-running `make_tour_clips.py --voice <name>` for both tours and re-making the movies.
+
 ## Narrated tutorial (2026-10-17; user: "in depth tutorial with animation and voice over ... the person should know how to use the UI")
 - `docs/tutorial/index.html` (+ `engine.js`, `anims.js`, `scenes_a.js`, `scenes_b.js`, `tutorial.css`, `shots_data.js`, `img/`): self-contained, no libraries, works from `file://`.
   38 scenes / 246 sentences (~50 min; 2026-10-20). The dashboard home page links to it (served from a copy in app/static/tutorial, refreshed from docs/tutorial on every home-page load: edit docs/tutorial only). Narration = the browser's speech synthesis (Edge "Online (Natural)" voices are best; the picker is on the start screen). It is NOT
