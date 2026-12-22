@@ -176,6 +176,30 @@ def deconvolution():
     return fig
 
 
+@figure("val-lef1d", "checks.json")
+def lef1d():
+    c = checks()["lef1d"]
+    fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.7))
+    for (life, cu), m in zip(c["curves"].items(), "o^s"):
+        keep = [i for i, v in enumerate(cu["sim"]) if v > 0]
+        ax[0].plot([cu["size"][i] for i in keep], [cu["sim"][i] for i in keep], m, ms=4.6, mfc="none", color=BLUE,
+                   label=f"simulation, lifetime {life} steps")
+        ax[0].plot(cu["size"], cu["exact"], "--", color=REF, lw=1.1, zorder=3, label="exact law" if life == "200" else None)
+    ax[0].set(yscale="log", ylim=(3e-4, 1.3), xlabel="loop size at release (monomers)", ylabel="fraction of loops at least this large",
+              title="A free factor")
+    ax[0].legend(fontsize=7)
+    a = c["anchors"]
+    ax[1].axhspan(a["left"], a["right"], color=BAND, lw=0)
+    colour = {"between the anchors": BLUE, "left of the pair": ORANGE, "right of the pair": AQUA}
+    for kind, tr in c["examples"].items():
+        ax[1].plot(tr["step"], tr["left"], color=colour[kind], lw=1.4, label=f"loaded {kind}")
+        ax[1].plot(tr["step"], tr["right"], color=colour[kind], lw=1.4)
+    ax[1].set(xlabel="step", ylabel="position of the two legs (monomer)", title="One factor at a convergent pair",
+              ylim=(-20, 1020))
+    ax[1].legend(fontsize=7, loc="lower right", bbox_to_anchor=(1.0, 0.04))
+    return fig
+
+
 def main():
     force = "--force" in sys.argv
     wanted = [a for a in sys.argv[1:] if not a.startswith("--")] or list(FIGURES)

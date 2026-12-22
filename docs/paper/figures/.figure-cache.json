@@ -1,9 +1,10 @@
 {
- "fig-pipeline": "785302fcac8bfd5a",
- "val-calibration": "7a9f9b2a7f8be81d",
- "val-deconvolution": "7a9f9b2a7f8be81d",
- "val-ep-recovery": "7a9f9b2a7f8be81d",
- "val-probes": "7a9f9b2a7f8be81d",
- "val-spot-precision": "7a9f9b2a7f8be81d",
- "val-transcription": "7a9f9b2a7f8be81d"
+ "fig-pipeline": "4c2ece5b05eb4c06",
+ "val-calibration": "8cff334af6ab155d",
+ "val-deconvolution": "8cff334af6ab155d",
+ "val-ep-recovery": "8cff334af6ab155d",
+ "val-lef1d": "8cff334af6ab155d",
+ "val-probes": "8cff334af6ab155d",
+ "val-spot-precision": "8cff334af6ab155d",
+ "val-transcription": "8cff334af6ab155d"
 }

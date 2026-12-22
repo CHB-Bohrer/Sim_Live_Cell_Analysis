@@ -36,4 +36,4 @@ Sources: STATUS.md, docs/notes/status_detail.md, docs/notes/dashboard.md "Needs 
 
 ## Planned, not built
 
-Stitching broken or switched tracks, 3D tracking, other trackers (Ultrack, TrackMate), choosing spots jointly from promoter, enhancer and MS2, the plain-polymer library, and the owner's own stage 6 analysis.
+Stitching broken or switched tracks, 3D tracking, other trackers (Ultrack, TrackMate), choosing spots jointly from promoter, enhancer and MS2, and the owner's own stage 6 analysis.

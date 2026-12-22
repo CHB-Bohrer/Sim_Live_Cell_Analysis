@@ -215,8 +215,92 @@ def check_deconvolution():
             "params": {"fine_steps": int(N), "patterns": 2 ** int(N), "n_keep": 20000, "seed": 3}}
 
 
+def check_lef1d():
+    """1D loop extrusion (lef1d.py): a free factor against the exact geometric law, and the two boundary rules.
+
+    A free factor is released with probability 1/lifetime at each step and otherwise both legs move one monomer, so its
+    loop at release is 1 + 2K monomers with K geometric: mean 2 * lifetime - 1, sd 2 * sqrt(lifetime * (lifetime - 1)).
+    Limits: mean within 7% and sd within 10% (five standard errors at 5,000 releases, the same margin as the unit test's
+    25% at 400); the boundary rules are exact, so not one exception is allowed.
+    """
+    from simlive.stage1_chromatin.lef1d import LEF1D
+    lim_mean, lim_sd, n_rel = 0.07, 0.10, 5000
+    rows, curves, ok = [], {}, True
+    for lifetime in (50, 100, 200):
+        lef = LEF1D(400000, 1, lifetime_steps=lifetime, seed=lifetime)       # chain so long that its ends are never reached
+        sizes = np.empty(n_rel, np.int64)
+        k = 0
+        while k < n_rel:
+            before = lef.loop_sizes()[0]
+            lef.step(1)
+            if lef.loop_sizes()[0] == 1:          # a surviving free factor always grows by 2, so size 1 means released and re-placed
+                sizes[k] = before
+                k += 1
+        mean_exact, sd_exact = 2.0 * lifetime - 1.0, 2.0 * np.sqrt(lifetime * (lifetime - 1.0))
+        row = {"lifetime": lifetime, "releases": n_rel, "mean_sim": float(sizes.mean()), "mean_exact": mean_exact,
+               "sd_sim": float(sizes.std()), "sd_exact": float(sd_exact)}
+        ok &= abs(row["mean_sim"] / mean_exact - 1) < lim_mean and abs(row["sd_sim"] / sd_exact - 1) < lim_sd
+        rows.append(row)
+        grid = np.unique(np.round(np.linspace(1, 8 * lifetime, 17)).astype(int) // 2 * 2 + 1)      # odd sizes only
+        curves[str(lifetime)] = {"size": grid.tolist(), "sim": [float((sizes >= g).mean()) for g in grid],
+                                 "exact": [float((1 - 1 / lifetime) ** ((g - 1) / 2)) for g in grid]}
+
+    # Convergent pair: left anchor at 400 stops left-moving legs, right anchor at 600 stops right-moving legs. One factor
+    # that is never released must end exactly on the two anchors if it was loaded between them, and never otherwise.
+    sites = [{"pos": 400, "blocks_left": 1.0, "blocks_right": 0.0}, {"pos": 600, "blocks_left": 0.0, "blocks_right": 1.0}]
+    n_single, inside, inside_held, outside_held, examples = 300, 0, 0, 0, {}
+    for s in range(n_single):
+        lef = LEF1D(1000, 1, lifetime_steps=1e12, ctcf=sites, seed=s)
+        l0, r0 = int(lef.left[0]), int(lef.right[0])
+        kind_ = "between the anchors" if (l0 >= 400 and r0 <= 600) else "left of the pair" if r0 <= 400 else "right of the pair"
+        want = kind_ not in examples
+        trace = {"step": [0], "left": [l0], "right": [r0]}
+        for t in range(1, 41):                     # 1,000 steps: more than the longest walk to an anchor or a chain end
+            lef.step(25)
+            if want:
+                trace["step"].append(25 * t); trace["left"].append(int(lef.left[0])); trace["right"].append(int(lef.right[0]))
+        if want:
+            examples[kind_] = trace
+        held = int(lef.left[0]) == 400 and int(lef.right[0]) == 600
+        if l0 >= 400 and r0 <= 600:
+            inside += 1
+            inside_held += held
+        else:
+            outside_held += held
+    ok &= inside > 0 and inside_held == inside and outside_held == 0
+
+    # Impermeable border and bookkeeping, with many factors: legs never cross the border, never share a monomer.
+    crossings = 0
+    for s in range(5):
+        lef = LEF1D(1000, 10, lifetime_steps=1e12, ctcf=[{"pos": 500, "blocks_left": 1.0, "blocks_right": 1.0}], seed=s)
+        right_side, left_side = lef.left > 500, lef.right < 500
+        for _ in range(100):
+            lef.step(50)
+            crossings += int((lef.left[right_side] < 500).sum() + (lef.right[left_side] > 500).sum())
+    overlaps = 0
+    lef = LEF1D(2000, 40, lifetime_steps=300, seed=1)
+    for _ in range(500):
+        lef.step(20)
+        legs = np.concatenate([lef.left, lef.right])
+        overlaps += int(len(np.unique(legs)) != len(legs)) + int((lef.left >= lef.right).sum()) + int(legs.min() < 0 or legs.max() >= 2000)
+    ok &= crossings == 0 and overlaps == 0
+    worst = max(abs(r["mean_sim"] / r["mean_exact"] - 1) for r in rows)
+    return {"title": "1D loop extrusion against the exact loop-size law and its boundary rules", "passed": bool(ok),
+            "rows": rows, "curves": curves, "examples": examples,
+            "anchors": {"left": 400, "right": 600, "factors": n_single, "loaded_between": inside, "between_held": int(inside_held),
+                        "outside_held": int(outside_held), "expected_fraction_between": 200 / 999},
+            "border": {"crossings": crossings, "seeds": 5, "steps": 5000}, "bookkeeping": {"violations": overlaps, "samples": 500},
+            "limit": "mean loop at release within 7% and its spread within 10% of the exact values, at every lifetime; "
+                     "no exception to the anchor, border and no-overlap rules",
+            "summary": f"largest error in the mean loop size {100 * worst:.1f}%; {inside_held} of {inside} factors loaded between "
+                       f"a convergent pair ended on its anchors, {outside_held} of {n_single - inside} loaded outside; "
+                       f"{crossings} border crossings; {overlaps} overlaps",
+            "params": {"lifetimes": [50, 100, 200], "releases_each": n_rel, "seeds": "= lifetime; 0-299; 0-4; 1"}}
+
+
 CHECKS = {"probes": check_probes, "transcription": check_transcription, "ep_recovery": check_ep_recovery,
-          "calibration": check_calibration, "spot_precision": check_spot_precision, "deconvolution": check_deconvolution}
+          "calibration": check_calibration, "spot_precision": check_spot_precision, "deconvolution": check_deconvolution,
+          "lef1d": check_lef1d}
 
 
 def manifest():
@@ -245,7 +329,8 @@ def main():
     OUT.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
     lines = ["| Check | Compared against | Limit (set in advance) | Result | Run |", "| --- | --- | --- | --- | --- |"]
     kind = {"probes": "exact theory", "transcription": "exact expectation", "ep_recovery": "the curve put in",
-            "calibration": "the simulated instrument", "spot_precision": "the physical limit", "deconvolution": "the exact posterior"}
+            "calibration": "the simulated instrument", "spot_precision": "the physical limit", "deconvolution": "the exact posterior",
+            "lef1d": "exact theory"}
     for name in CHECKS:
         if name in data:
             r = data[name]; m = r["manifest"]

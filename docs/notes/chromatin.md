@@ -2,6 +2,22 @@
 
 Working notes moved verbatim from `CLAUDE.md` on 2026-11-27 (section order kept). Add new dated sections at the top; delete statements that are no longer true.
 
+## 2026-12-22: generated check for the 1D loop-extrusion engine (design document)
+- `docs/paper/analysis/checks.py lef1d` (CPU, about 5 s): (1) one free factor on a 400,000-monomer chain, 5,000 releases at
+  lifetimes 50, 100, 200. Exact law: released with probability 1/lifetime per step BEFORE moving, otherwise +2 monomers, so
+  loop at release = 1 + 2K with K geometric: mean 2 x lifetime - 1 (NOT 2 x lifetime: confirmed with 150,000 releases at
+  lifetime 20, 39.07 +- 0.10 against 39), sd 2 sqrt(lifetime (lifetime - 1)). Limits set before running: mean within 7%,
+  sd within 10% (five standard errors at 5,000 releases). Result: mean within 1.6%, sd within 2.8%.
+  (2) one never-released factor with a convergent pair at 400 / 600: 62 of 62 loaded between the anchors ended on exactly
+  (400, 600); 0 of 238 loaded outside did. (3) no leg crossed a two-sided border (5 seeds x 5,000 steps); no overlaps.
+- A release is detected as "loop size is 1 after the step" (a surviving free factor always grows). The unit test's
+  "size went down" cannot see a factor released at size 1; by the same law its mean should then be 2 x lifetime + 1
+  (derived, not measured). Harmless at its 25% tolerance, and the test was left as it is.
+- Seen in the single-factor runs: a factor loaded OUTSIDE a convergent pair also comes to rest on one anchor (its
+  right-moving leg passes the left anchor and stops at the right one, and the mirror case). With several factors these
+  legs compete for the anchor monomers. How often the exact (left, right) pair is held was not measured here.
+- The paper build runs in a Linux cloud session too: `CHROMIUM_PATH=/usr/bin/google-chrome python docs/paper/build.py`.
+
 ## 2026-12-15: plain-polymer library resumed after a Dropbox lock crash
 - The `polymer` library (`library_polymer.yaml`, seeds 1000-1099) ran from 2026-11-29; seeds 1000-1016 finished, then on
   2026-11-30 Dropbox locked `progress.json` / `status.json` during `os.replace` (WinError 5) and seeds 1017-1018 failed.
@@ -82,7 +98,7 @@ Working notes moved verbatim from `CLAUDE.md` on 2026-11-27 (section order kept)
   `scripts\run.cmd python scripts\run_chromatin_library.py --config configs\chromatin\library_loop_extrusion.yaml --library loop_extrusion --n 100`, seeds 1000-1099, folder `$SIMLIVE_DATA/chromatin/loop_extrusion/library_loop_extrusion_seed<seed>`
   (the simulation NAME is `library_loop_extrusion`, so set `loci.library: loop_extrusion`). Watch it in the 🗂 Library tab or `status.json`; resumable: after a reboot / sleep run the same command again. WHILE IT RUNS do not edit
   `configs/chromatin/library_loop_extrusion.yaml`, `polymer3d.py`, `lef1d.py` or `io/runs.py` (each simulation is a new process that re-reads them) and do not run GPU tests or other GPU work. The plain-polymer library
-  (`library_polymer.yaml`, also 8000 blocks) has NOT been started.
+  (`library_polymer.yaml`, also 8000 blocks) was run from 2026-11-29 and is complete, 100 of 100 (recorded 2026-12-18; see the 2026-12-15 entry above).
 - **Stage 7b built** (`stage7_validation/propagation.py`, called from `pipelines/tracking_demo._propagate`; tests `tests/test_identity_propagation.py`): for tracked identity sources the 2D locus detections are mapped back to the
   TRUE cell through `identity.match_ids` (largest overlap per frame) and scored with the usual `score_localization` plus locus-distance error, share attributed to a true cell, and share on "mixed" tracks (a tracker label that
   stood for two true cells). In `scores.json` as `propagation.<source>.{uncalibrated,calibrated}`; per-detection errors in `stage6_analysis/<src>/localization_errors_via_tracks[_cal].csv`. Check: with perfect tracking it equals the

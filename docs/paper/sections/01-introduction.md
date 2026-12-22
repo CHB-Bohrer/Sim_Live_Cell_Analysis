@@ -1,7 +1,7 @@
 <!--
 Section: The problem and the approach
 Update when: the experiment being simulated changes (loci, colours, readout).
-Code: configs/loci_demo.yaml, configs/loci_library.yaml
+Code: configs/loci_demo.yaml, configs/loci_library.yaml, src/simlive/io
 Check: none
 Sources: CLAUDE.md "The experiment being simulated".
 -->
@@ -31,6 +31,7 @@ Sources: CLAUDE.md "The experiment being simulated".
 ## Rules the code follows
 
 - **File contracts.** Each stage reads and writes defined files. Nothing is handed between stages in memory. Every stage folder holds its data, the resolved settings (`params.yaml`), the seed, and `provenance.json` (git commit, package versions, time).
+- **Locations.** Run folders, the chromatin library and the tutorial media live outside the repository. Their locations come from one file per computer, `local_paths.yaml`, read through `tools/paths.py` and `io/runs.py`; no path outside the repository is written in code. Progress and status files are written in one step and retried when a sync program holds the file (`io/atomic.py`).
 - **Seeds.** All randomness flows from one explicit seed through `numpy.random.SeedSequence.spawn`. Each part has its own stream, so switching one part on or off never changes another part's random numbers.
 - **Units.** Stage 1 works in polymer units. From stage 2 on, everything is in nanometres and seconds, and column names carry the unit (`x_nm`, `t_s`).
 - **Evidence.** A single run is not evidence. Conditions are compared over at least five seeds. A limit set before a check is not moved afterwards.
