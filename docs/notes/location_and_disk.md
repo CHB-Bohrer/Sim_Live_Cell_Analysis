@@ -2,6 +2,16 @@
 
 Working notes moved verbatim from `CLAUDE.md` on 2026-11-27 (section order kept). Add new dated sections at the top; delete statements that are no longer true.
 
+## Locations checked from a cloud session (2026-12-24; nothing moved, nothing run)
+- The owner said the PC now has two GPUs and asked for them to be used. The cloud session had read access to `Projects` only and no
+  way to run a command on the PC, so no GPU job was started and the cards were not inspected. The go-ahead is recorded in `STATUS.md`.
+- Every folder named in the PC's `local_paths.yaml` exists: `Dropbox\Live_Cell_Microscopy_Investigations\Sim_Live_Cell_Analysis\simulation_data`
+  (data, results, documents), the lab notebook folder `live-cell-analysis`, `shotenv_tmp\v`, `kokoro_tmp`, and the conda envs `simlive` and
+  `simlive-frozen-2026-10-05`. Checked by folder listing, not by `tools\paths.py --check`.
+- NOT checked (needs a command on the PC): the Windows user variable `SIMLIVE_DATA`, which overrides the file, and the `SimLiveData` junction.
+- `CLAUDE.md` (Environment) still describes one RTX 3090 and says OpenMM and PyTorch must never run at the same time. Update it on the PC,
+  from `nvidia-smi`, and ask the owner before relaxing the rule.
+
 ## Paths centralized in local_paths.yaml (2026-12-18; before the owner's Dropbox reorganization)
 - Every location outside the repo is a key in `local_paths.yaml` (gitignored), read only by `tools/paths.py` (stdlib, no PyYAML, so the
   tutorial venvs can use it). `simlive.io.runs.DATA_ROOT` was split: `DATA_DIR` (chromatin/), `RESULTS_DIR` (runs/, sweeps/, mcmc_check/,
